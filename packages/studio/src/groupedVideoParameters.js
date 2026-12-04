@@ -22,6 +22,8 @@ import { SORA_MODEL_GROUP } from "./soraModels.js";
 import { soraParameters } from "./soraParameters.js";
 import { XAI_MODEL_GROUP } from "./xaiModels.js";
 import { xaiParameters } from "./xaiParameters.js";
+import { MAGI_MODEL_GROUP } from "./magiModels.js";
+import { magiParameters } from "./magiParameters.js";
 import {
   getMiniMaxResolutionOptions,
   getMiniMaxSelectionAdjustments,
@@ -37,6 +39,7 @@ import {
 } from "./veoParameters.js";
 
 const groups = [
+  { familyNames: MAGI_MODEL_GROUP.familyNames, ...magiParameters },
   { familyNames: XAI_MODEL_GROUP.familyNames, ...xaiParameters },
   { familyNames: SORA_MODEL_GROUP.familyNames, ...soraParameters },
   { familyNames: LTX_MODEL_GROUP.familyNames, ...ltxParameters },

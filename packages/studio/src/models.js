@@ -222,6 +222,25 @@ const PIXVERSE_55_SETTINGS = Object.freeze({
   },
 });
 
+const MAGI_2_ASPECT_RATIO_INPUT = Object.freeze({
+  type: "string", title: "Aspect Ratio", name: "aspect_ratio",
+  description: "Aspect ratio of the output video.",
+  enum: Object.freeze(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]), default: "16:9",
+});
+const MAGI_2_DURATION_INPUT = Object.freeze({
+  type: "int", title: "Duration", name: "duration",
+  description: "Duration of the generated video in seconds (4-30).",
+  default: 5, minValue: 4, maxValue: 30, step: 1,
+});
+const MAGI_2_GENERATE_AUDIO_INPUT = Object.freeze({
+  type: "boolean", title: "Generate Audio", name: "generate_audio",
+  description: "Generate synchronized audio with the video.", default: true,
+});
+const MAGI_2_SEED_INPUT = Object.freeze({
+  type: "int", title: "Seed", name: "seed",
+  description: "Random seed for reproducible generation. Leave blank for random.",
+  minValue: 0, maxValue: 2147483647,
+});
 const LTX_GENERATE_AUDIO_INPUT = Object.freeze({
   type: "boolean", title: "Generate Audio", name: "generate_audio",
   description: "Whether to generate audio.", default: true,
@@ -10232,6 +10251,32 @@ export const t2vModels = [
     "description": "Seedance 2 Mini Spicy Omni Reference generates video from a text prompt with optional image, video, and audio references. Cost-efficient mini-tier model for reference-driven workflows, with reduced content-safety filtering for more creative freedom.",
     "example_url": "https://cdn.muapi.ai/assets/2d77df89-9492-4c7d-b434-7684d0ce3bb8.avif",
     "image_url": "https://cdn.muapi.ai/assets/2d77df89-9492-4c7d-b434-7684d0ce3bb8.avif"
+  },
+  {
+    "id": "magi-2-text-to-video",
+    "name": "Magi 2",
+    "endpoint": "magi-2-text-to-video",
+    "family": "magi-2",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt describing the video. Describe subjects, action, camera moves and sound; put dialogue in quotes.",
+        "examples": [
+          "A street drummer plays under a neon sign in the rain as the camera slowly pushes in, splashes rising from each hit."
+        ]
+      },
+      "aspect_ratio": MAGI_2_ASPECT_RATIO_INPUT,
+      "duration": MAGI_2_DURATION_INPUT,
+      "generate_audio": MAGI_2_GENERATE_AUDIO_INPUT,
+      "seed": MAGI_2_SEED_INPUT
+    },
+    "provider": "sand-ai",
+    "provider_name": "Sand AI",
+    "description": "Magi 2 by Sand AI generates 1080p video with synchronized audio from a text prompt, 4-30 second clips."
   }
 ];
 
@@ -27412,6 +27457,115 @@ export const i2vModels = [
     "description": "Seedance 2 Spicy Omni Reference Fast by ByteDance. Faster video generation using up to 9 image references, up to 3 video clips, and up to 3 audio references with priority routing, and reduced content-safety filtering for more creative freedom. Reference materials in your prompt with @image1…@image9, @video1…@video3, and @audio1…@audio3. Selectable output resolution (720p/1080p/4K) — price scales with the resolution chosen.",
     "example_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif",
     "image_url": "https://cdn.muapi.ai/assets/75c82e2e-3772-4289-9f7b-2cb794643bea.avif"
+  },
+  {
+    "id": "magi-2-image-to-video",
+    "name": "Magi 2",
+    "endpoint": "magi-2-image-to-video",
+    "family": "magi-2",
+    "imageField": "image_url",
+    "lastImageField": "last_image",
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt describing how the image should move.",
+        "examples": [
+          "The girl in the photo turns toward the camera and laughs as wind lifts her hair."
+        ]
+      },
+      "image_url": {
+        "type": "string",
+        "title": "Image URL",
+        "name": "image_url",
+        "description": "URL of the first-frame image.",
+        "field": "image"
+      },
+      "last_image": {
+        "type": "string",
+        "title": "Last Image",
+        "name": "last_image",
+        "description": "Optional URL of an image that guides the final frame.",
+        "field": "image"
+      },
+      "aspect_ratio": {
+        ...MAGI_2_ASPECT_RATIO_INPUT,
+        "description": "Aspect ratio of the output video. If not set, the closest ratio to the start image is used."
+      },
+      "duration": MAGI_2_DURATION_INPUT,
+      "generate_audio": MAGI_2_GENERATE_AUDIO_INPUT,
+      "seed": MAGI_2_SEED_INPUT
+    },
+    "provider": "sand-ai",
+    "provider_name": "Sand AI",
+    "description": "Magi 2 by Sand AI animates a start image into 1080p video with synchronized audio, with optional last-frame guidance, 4-30 second clips."
+  },
+  {
+    "id": "magi-2-reference-to-video",
+    "name": "Magi 2 Reference",
+    "endpoint": "magi-2-reference-to-video",
+    "family": "magi-2",
+    "imageField": "images_list",
+    "imageOptional": true,
+    "hasPrompt": true,
+    "promptRequired": true,
+    "inputs": {
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "name": "prompt",
+        "description": "Text prompt describing the video, using the reference images, videos and audio as guidance.",
+        "examples": [
+          "Use the character from the reference image walking through a busy night market, matching the camera motion of the reference video."
+        ]
+      },
+      "images_list": {
+        "examples": [],
+        "description": "Up to 10 reference image URLs.",
+        "field": "images_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Images",
+        "name": "images_list",
+        "maxItems": 10
+      },
+      "videos_list": {
+        "examples": [],
+        "description": "Up to 5 reference video URLs, 2-30 seconds each, 30 seconds combined. Longer clips are trimmed.",
+        "field": "videos_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Videos",
+        "name": "videos_list",
+        "maxItems": 5
+      },
+      "audios_list": {
+        "examples": [],
+        "description": "Up to 5 reference audio URLs, 2-30 seconds each, 30 seconds combined. Longer clips are trimmed.",
+        "field": "audios_list",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Audio",
+        "name": "audios_list",
+        "maxItems": 5
+      },
+      "aspect_ratio": MAGI_2_ASPECT_RATIO_INPUT,
+      "duration": MAGI_2_DURATION_INPUT,
+      "generate_audio": MAGI_2_GENERATE_AUDIO_INPUT,
+      "seed": MAGI_2_SEED_INPUT
+    },
+    "provider": "sand-ai",
+    "provider_name": "Sand AI",
+    "description": "Magi 2 by Sand AI generates 1080p video with synchronized audio guided by reference images, videos and audio, 4-30 second clips."
   }
 ];
 

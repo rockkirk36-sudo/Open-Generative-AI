@@ -458,6 +458,14 @@
     },
     "musicDuration": "时长设为 4 秒。"
   },
+  "magi": {
+    "fields": {
+      "seed": {
+        "title": "种子",
+        "description": "留空以随机生成。"
+      }
+    }
+  },
   "xai": {
     "aspectRatioLabels": {
       "auto": "匹配图片"

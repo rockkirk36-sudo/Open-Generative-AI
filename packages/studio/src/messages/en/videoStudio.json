@@ -458,6 +458,14 @@
     },
     "musicDuration": "Sets duration to 4 seconds."
   },
+  "magi": {
+    "fields": {
+      "seed": {
+        "title": "Seed",
+        "description": "Leave blank for random results."
+      }
+    }
+  },
   "xai": {
     "aspectRatioLabels": {
       "auto": "Match image"
